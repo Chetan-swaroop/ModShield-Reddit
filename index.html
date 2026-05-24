@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ModShield Dashboard</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: #0d1117;
+        color: #e6edf3;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        min-height: 100vh;
+        padding: 0;
+      }
+
+      header {
+        background: #161b22;
+        border-bottom: 1px solid #30363d;
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      header h1 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #fff;
+      }
+
+      header span {
+        font-size: 13px;
+        color: #8b949e;
+        margin-left: auto;
+      }
+
+      .badge {
+        background: #da3633;
+        color: #fff;
+        border-radius: 20px;
+        padding: 2px 8px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .badge.hidden {
+        display: none;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 4px;
+        padding: 12px 24px 0;
+        border-bottom: 1px solid #30363d;
+        background: #161b22;
+      }
+
+      .tab {
+        padding: 8px 16px;
+        border-radius: 6px 6px 0 0;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        color: #8b949e;
+        border: 1px solid transparent;
+        border-bottom: none;
+        background: transparent;
+        transition: all 0.15s;
+      }
+
+      .tab.active {
+        color: #e6edf3;
+        background: #0d1117;
+        border-color: #30363d;
+      }
+
+      .content {
+        padding: 24px;
+        max-width: 900px;
+        margin: 0 auto;
+      }
+
+      .view {
+        display: none;
+      }
+      .view.active {
+        display: block;
+      }
+
+      /* Alert cards */
+      .alert-card {
+        background: #161b22;
+        border: 1px solid #30363d;
+        border-left: 4px solid #da3633;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 12px;
+        animation: slideIn 0.2s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .alert-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .alert-type {
+        font-size: 11px;
+        font-weight: 600;
+        color: #f85149;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .alert-time {
+        font-size: 12px;
+        color: #8b949e;
+        margin-left: auto;
+      }
+
+      .alert-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #e6edf3;
+        margin-bottom: 8px;
+        line-height: 1.4;
+      }
+
+      .alert-meta {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 12px;
+      }
+
+      .alert-meta span {
+        font-size: 13px;
+        color: #f85149;
+        font-weight: 500;
+      }
+
+      .alert-reason {
+        font-size: 12px;
+        color: #8b949e;
+        background: #0d1117;
+        padding: 4px 10px;
+        border-radius: 4px;
+        display: inline-block;
+        margin-bottom: 12px;
+      }
+
+      .alert-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .btn {
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.15s;
+      }
+
+      .btn-secondary {
+        background: #21262d;
+        color: #e6edf3;
+        border-color: #30363d;
+      }
+
+      .btn-secondary:hover {
+        background: #30363d;
+      }
+
+      .btn-danger {
+        background: #da3633;
+        color: #fff;
+      }
+
+      .btn-danger:hover {
+        background: #b91c1c;
+      }
+
+      .btn-primary {
+        background: #238636;
+        color: #fff;
+      }
+
+      .btn-primary:hover {
+        background: #2ea043;
+      }
+
+      /* Empty state */
+      .empty {
+        text-align: center;
+        padding: 60px 20px;
+        color: #8b949e;
+      }
+
+      .empty .icon {
+        font-size: 48px;
+        margin-bottom: 12px;
+      }
+      .empty h3 {
+        font-size: 18px;
+        color: #e6edf3;
+        margin-bottom: 8px;
+      }
+      .empty p {
+        font-size: 14px;
+      }
+
+      /* Stats */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .stat-card {
+        background: #161b22;
+        border: 1px solid #30363d;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .stat-number {
+        font-size: 36px;
+        font-weight: 700;
+        color: #58a6ff;
+        display: block;
+      }
+
+      .stat-label {
+        font-size: 13px;
+        color: #8b949e;
+        margin-top: 4px;
+      }
+
+      .how-it-works {
+        background: #161b22;
+        border: 1px solid #30363d;
+        border-radius: 8px;
+        padding: 20px;
+      }
+
+      .how-it-works h3 {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: #e6edf3;
+      }
+
+      .how-it-works p {
+        font-size: 14px;
+        color: #8b949e;
+        line-height: 1.6;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 40px;
+        color: #8b949e;
+        font-size: 14px;
+      }
+
+      .refresh-btn {
+        background: none;
+        border: 1px solid #30363d;
+        color: #8b949e;
+        padding: 4px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+        margin-left: 8px;
+      }
+
+      .refresh-btn:hover {
+        color: #e6edf3;
+        border-color: #8b949e;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span>🛡️</span>
+      <h1>ModShield</h1>
+      <span id="alert-badge" class="badge hidden">0</span>
+      <span id="subreddit-name">Loading...</span>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('alerts')">
+        ⚠️ Alerts
+      </button>
+      <button class="tab" onclick="switchTab('stats')">📊 Stats</button>
+    </div>
+
+    <div class="content">
+      <!-- Alerts View -->
+      <div id="view-alerts" class="view active">
+        <div id="alerts-container">
+          <div class="loading">Loading alerts...</div>
+        </div>
+      </div>
+
+      <!-- Stats View -->
+      <div id="view-stats" class="view">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-number" id="stat-total">—</span>
+            <div class="stat-label">Total Clusters Caught</div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-number" id="stat-active">—</span>
+            <div class="stat-label">Active Alerts</div>
+          </div>
+        </div>
+        <div class="how-it-works">
+          <h3>How ModShield Works</h3>
+          <p>
+            ModShield watches every report that comes into your subreddit in
+            real time. When the same post or comment receives
+            <strong>3 or more reports</strong>, ModShield fires an alert here
+            and notifies you immediately. Each alert shows the content, report
+            count, and reason — so you can act fast with one click instead of
+            manually digging through the mod queue.
+          </p>
+        </div>
+      </div>
+    </div>
+
+<script type="module" src="./app.js"></script>
+  </body>
+</html>
